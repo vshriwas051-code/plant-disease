@@ -1,0 +1,20 @@
+numpy>=1.24
+opencv-python>=4.8
+scikit-learn>=1.3
+scikit-image>=0.21
+matplotlib>=3.7
+Pillow>=10.0
+
+#NumPy → Math and arrays
+#OpenCV → Read and process images
+#Scikit-learn → Train machine learning models
+#Scikit-image → Improve and analyze images
+#Matplotlib → Draw graphs and charts
+#Pillow → Edit images
+#-----------0Example in a Plant Disease Detection Project--------
+#Pillow → Opens the uploaded leaf image.
+#OpenCV → Cleans and processes the image.
+#Scikit-image → Extracts important features like spots and edges.
+#NumPy → Stores image data as arrays for computation.
+#Scikit-learn → Predicts the disease using a trained model.
+#Matplotlib → Displays the result with graphs or visualizations.
