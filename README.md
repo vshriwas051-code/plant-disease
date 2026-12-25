@@ -1,228 +1,75 @@
-# plant-disease
-it is a project which consist of a model which is trained to detect the disease present in the plant.
-Based on your uploaded project, your code is much more advanced than a basic CNN classifier. It includes **RGB→HSI conversion, CLAHE enhancement, K-Means segmentation, GLCM texture extraction, statistical feature extraction, and SVM classification**. 
+# Leaf disease detection
 
-You can add the following sections to your **README.md**.
+Finds infected patches on a photo of a leaf, measures how much of the leaf is affected, and prepares the features needed to classify the disease.
 
----
+![Result panel for one sample leaf](results/demo_Anthracnose.png)
 
-## ✨ Key Features
+## Status
 
-* Automatic plant leaf disease detection from images.
-* Image preprocessing using Gaussian Blur and CLAHE.
-* RGB to HSI color space conversion for better disease segmentation.
-* K-Means clustering to isolate infected regions.
-* Automatic Region of Interest (ROI) selection.
-* Extraction of GLCM texture features.
-* Statistical feature extraction (Mean, Variance, Entropy, Kurtosis, Skewness).
-* HSI color feature extraction.
-* Disease classification using an SVM (Support Vector Machine).
-* Disease area percentage calculation.
-* Visualization of every processing stage.
-* Demo mode with synthetic leaf images for testing without a dataset. 
+| Part | State |
+| --- | --- |
+| Cleaning up the image and separating infected patches | Working |
+| Measuring the affected area | Working |
+| Extracting 14 colour, texture and statistical features | Working |
+| Naming the disease | Not reliable yet |
 
----
+The included model was trained on placeholder numbers, not on real leaf photos, so it currently gives the same answer for every sample. It needs training on a real, labelled dataset (see [Train on real photos](#train-on-real-photos)).
 
-## 🔄 Working Pipeline
+## How it works
 
-```
-Leaf Image
-     │
-     ▼
-Image Preprocessing
-     │
-     ▼
-RGB → HSI Conversion
-     │
-     ▼
-Contrast Enhancement (CLAHE)
-     │
-     ▼
-Gaussian Noise Removal
-     │
-     ▼
-K-Means Image Segmentation
-     │
-     ▼
-Disease Region Selection
-     │
-     ▼
-Feature Extraction
-(GLCM + Statistical + HSI)
-     │
-     ▼
-SVM Classification
-     │
-     ▼
-Disease Prediction
-     │
-     ▼
-Disease Area Percentage
-     │
-     ▼
-Visualization & Result
-```
+1. **Prepare the image.** Resize it, improve the contrast with CLAHE, and reduce noise with a Gaussian blur.
+2. **Change the colour space.** Convert RGB to HSI, where brown and yellow patches stand out from green tissue.
+3. **Separate the patches.** K-means groups the pixels into three clusters, and a colour score picks the one most likely to be infected.
+4. **Measure.** Work out what share of the leaf is affected.
+5. **Extract features.** Five GLCM texture features, six statistical features and three HSI colour features.
+6. **Classify.** An SVM with an RBF kernel predicts the disease and a confidence score.
 
----
+It is set up for four diseases: Alternaria alternata, anthracnose, bacterial blight and Cercospora leaf spot.
 
-## 🔬 Image Processing Techniques
-
-The project performs several preprocessing operations before classification:
-
-* Image resizing
-* Contrast enhancement using CLAHE
-* Histogram Equalization
-* Gaussian Blur
-* RGB to HSI color conversion
-* K-Means image segmentation
-* Automatic disease region extraction
-
-These techniques improve image quality and help isolate diseased regions for more accurate classification. 
-
----
-
-## 📊 Extracted Features
-
-The model uses a combination of texture, statistical, and color features.
-
-### GLCM Texture Features
-
-* Contrast
-* Correlation
-* Homogeneity
-* Energy
-* Dissimilarity
-
-### Statistical Features
-
-* Mean
-* Standard Deviation
-* Variance
-* Entropy
-* Kurtosis
-* Skewness
-
-### HSI Color Features
-
-* Mean Hue
-* Mean Saturation
-* Mean Intensity
-
-These 14 features are combined into a feature vector used by the SVM classifier. 
-
----
-
-## 🌿 Diseases Detected
-
-The current implementation detects the following diseases:
-
-* Alternaria Alternata
-* Anthracnose
-* Bacterial Blight
-* Cercospora Leaf Spot
-
-The system predicts the disease class along with a confidence score. 
-
----
-
-## 📈 Output
-
-For every prediction, the system displays:
-
-* Predicted Disease Name
-* Confidence Score
-* Disease Area Percentage
-* Segmentation Result
-* ROI (Region of Interest)
-* HSI Channels
-* Cluster Images
-* Final Visualization
-
----
-
-## 💻 Command Line Usage
-
-Run demo mode:
+## Run it
 
 ```bash
-python plant_disease_detector.py
+git clone https://github.com/vshriwas051-code/plant-disease.git
+cd plant-disease
+pip install -r requirements.txt
+
+python plant_disease_detector.py                    # demo with generated leaves
+python plant_disease_detector.py --image leaf.jpg   # one photo
+python plant_disease_detector.py --folder images/   # a folder of photos
 ```
 
-Predict a single image:
+Result images are saved in `results/`. Add `--show` to open them on screen.
 
-```bash
-python plant_disease_detector.py --image leaf.jpg
+## Train on real photos
+
+Put labelled photos in this structure:
+
+```
+dataset/
+  Alternaria_Alternata/
+  Anthracnose/
+  Bacterial_Blight/
+  Cercospora_Leaf_Spot/
 ```
 
-Predict all images inside a folder:
-
-```bash
-python plant_disease_detector.py --folder images/
-```
-
-Train the model using a real dataset:
+Then run:
 
 ```bash
 python plant_disease_detector.py --real
 ```
 
-Display result plots:
+This trains a new model, prints its test accuracy and replaces `models/svm_model.pkl`.
 
-```bash
-python plant_disease_detector.py --show
-```
+## Next steps
 
----
+- Train on a public leaf disease dataset and publish the accuracy
+- Add a "healthy" class
+- Compare the SVM with a small neural network
 
-## 📁 Project Architecture
+## Built with
 
-```
-Input Leaf Image
-        │
-        ▼
-Preprocessing
-        │
-        ▼
-HSI Conversion
-        │
-        ▼
-K-Means Segmentation
-        │
-        ▼
-ROI Extraction
-        │
-        ▼
-Feature Extraction
-        │
-        ▼
-SVM Classifier
-        │
-        ▼
-Disease Prediction
-        │
-        ▼
-Visualization & Report
-```
+Python, OpenCV, scikit-image, scikit-learn, NumPy and Matplotlib.
 
----
+## Credit
 
-## 🚀 Future Scope
-
-* Deep Learning (CNN/ResNet) based classification
-* Mobile application deployment
-* Real-time camera detection
-* Disease treatment recommendations
-* Cloud-based prediction service
-* IoT-enabled smart farming
-* Multi-language interface
-* Detection of additional crop diseases
-
----
-
-## 📌 Why This Project?
-
-Early detection of plant diseases helps farmers reduce crop losses and improve productivity. By combining image processing and machine learning, this project provides an efficient and automated approach for identifying plant diseases without requiring expert knowledge.
-
----
-
-These additions accurately reflect the functionality implemented in your uploaded code and will make your GitHub repository look much more complete and professional. 
+The method follows a research paper by Padmavathi C, Sapthagiri College, Bengaluru, as credited in the script.
